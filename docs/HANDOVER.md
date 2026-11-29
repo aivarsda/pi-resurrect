@@ -14,18 +14,12 @@ changelog: see `README.md` and `changelog.md`. The architecture diagram lives at
 
 ## Current state (0.7.2; popup runs on the Node host)
 
-- Public repo: `C:\repos\herdr-pi-sessions-recovery` (default branch `main`). Its
-  history starts at one import commit (`2972d65`, 0.7.2): the project was published
-  from a squashed snapshot, so the development trail lives in the private dev tree
-  (below), not in the public repo.
-- Dev tree: `C:\Users\AIVARS\.pi\scratch\herdr-pi-sessions-states-recovery-multios`
-  (full history: `e3fd065` = v0.5.0 contract v3 -> `16c8935` install-and-go -> popup
-  tree / model column / content-driven widths / open-path wins -> `03311ea` Node host
-  + adaptive height -> `de85cb9` copy row `c` + `x x` -> `54cecdb` tag `v0.6.0` ->
-  `75d150d` tag `v0.7.0` -> `2a46d21` legacy renderers deleted -> `3255981` macOS
-  parity -> `cadad3a` pane-name sync -> `c4da460` tag `v0.7.1` -> `16c8d6f` tag
-  `v0.7.2` -> `c04b1b8` publish prep).
-- Author: `Aivars Dalderis <aiv.bars@gmail.com>` in the public repo.
+- Repository: `github.com/aivarsda/herdr-pi-sessions-recovery`, branch `main`. Its
+  history starts at one import commit (`2972d65`, 0.7.2) - the project was published
+  from a squashed snapshot, so the pre-publication trail (contract v3 through the
+  Node popup host, `v0.5.0` -> `v0.7.2`) lives in the author's private tree and is
+  not part of this repository.
+- Author: `Aivars Dalderis <aiv.bars@gmail.com>`.
 - **Popup host**: `scripts/shared/status-pane.mjs` on both platforms (manifest
   panes `command = ["node", "scripts/shared/status-pane.mjs"]`). One process does
   render + enrichment (`enrichRows` from `snapshot-map.mjs` in-process, one
@@ -106,26 +100,23 @@ changelog: see `README.md` and `changelog.md`. The architecture diagram lives at
     **display** (`snapshot-map.mjs` enrich; 30 s listing cache + memo), so a row
     written by an older writer renders its real name/id/model without a store
     write (smoke T5e).
-- Plugin linked locally for testing (edits apply without reinstall):
-  `herdr plugin link <repo>` — linked, enabled, v0.5.0 manifest re-linked live and
-  all four event names accepted with zero warnings.
-- Live installations (outside the repo):
-  - PS wrapper block in `Documents\PowerShell\Microsoft.PowerShell_profile.ps1` —
-    v3 (composite key build + 3-tier restore), marker-delimited with the current
-    lib markers; pre-splice backup at `Microsoft.PowerShell_profile.ps1.bak-pi-v3-hooks-2026-11-16`.
-    (The older `Documents\WindowsPowerShell\` 5.1 profile and the macOS `~/.zshrc`
-    function are still on earlier content — see Backlog.)
-  - pi extension: `~/.pi/agent/extensions/pi-session-pointer.ts` (synced to the v3
-    shared source; also committed in the `~/.pi` repo together with the design
-    diagrams under `scratch/pi-sessions-tsv-v3-design/`).
-  - herdr config (`%APPDATA%\herdr\config.toml`): `[terminal] default_shell = "pwsh.exe"`,
-    `[session] resume_agents_on_restore = true`, and
-    `alt+s` → `plugin_action aivarsd.pi-sessions-states-recovery.open-status-windows`.
-  - State store: `~/.herdr/state/pi_sessions.tsv` — still v2-shaped rows (raw-handle
-    keys); migrates to v3 on the first prune run after restart, and every writer
-    self-heals its own row on touch either way.
-- Windows-only predecessor (v0.2.0, superseded): `~/.pi/scratch/herdr-pi-sessions-states-recovery`
-  (kept as history).
+- Plugin linked for testing (edits apply without reinstall): `herdr plugin link <repo>`.
+  `herdr plugin list --json` reports the repository as `plugin_root`, version `0.7.2`,
+  `enabled: true`, `warnings: []`, with all four event names plus the `[[startup]]`
+  pane-name sync hook accepted.
+- Installed outside the repo (one `install` run refreshes the invoking PowerShell
+  host's profile *and* the other host's profile when it already carries the block, so
+  pwsh 7 and Windows PowerShell 5.1 cannot drift apart):
+  - wrapper: the PowerShell profile of the host in use, or the `pi()` function in
+    `~/.zshrc` / `~/.bashrc` on macOS - marker-delimited, profile backed up first;
+  - pi extension: copied to `~/.pi/agent/extensions/pi-session-pointer.ts`;
+  - Herdr config (`%APPDATA%\herdr\config.toml`): `[terminal] default_shell`,
+    optional `[session] resume_agents_on_restore`, and the `alt+s` keybinding to
+    `aivarsd.pi-sessions-states-recovery.open-status-windows`;
+  - state store: `~/.herdr/state/pi_sessions.tsv` with 8-column contract v3 rows
+    (composite `<workspace>:<tab>:<pane>` keys).
+- Predecessors (history, superseded): a Windows-only 0.2.0 release and a pre-publish
+  scratch tree; neither is distributed.
 
 ## Verified on this machine (2026-11-27/28)
 
