@@ -457,6 +457,29 @@ for ($i = 1; $i -le 3; $i++) {
 }
 Write-Output "  (writer rows present: $present/6 - a lost row is tolerated; torn rows are not)"
 
+Say "T-lock: lock probe survives a lock that vanished (Herdr restart race)"
+# A peer wrapper can delete .pi_sessions.lock between "does it exist" and "how old is
+# it". The probe must therefore be a single Get-Item -ErrorAction SilentlyContinue:
+# a bare Get-Item emits a NON-terminating error that try/catch cannot swallow, which
+# used to print "Cannot find path ...\.pi_sessions.lock" into every racing pane.
+$silentProbe = 'Get-Item -LiteralPath $LockDir -ErrorAction SilentlyContinue'
+$racyProbe = '(Get-Item -LiteralPath $LockDir).LastWriteTime'
+foreach ($probeFile in @("scripts\win\pi-session-restore-lib.ps1", "scripts\win\profile-wrapper-snippet.ps1")) {
+    $probeText = Get-Content (Join-Path $repo $probeFile) -Raw
+    if ($probeText -and $probeText.Contains($silentProbe) -and -not $probeText.Contains($racyProbe)) {
+        pass "silent lock probe: $probeFile"
+    } else { fail "lock probe still racy: $probeFile" }
+}
+$lockRoot = Join-Path $S "lockprobe"
+New-Item -ItemType Directory -Force -Path $lockRoot | Out-Null
+$env:HERDR_PI_STATE_ROOT = $lockRoot
+. (Join-Path $PSScriptRoot "pi-session-restore-lib.ps1")
+$probeOut = (& { Invoke-PiRestoreLocked { "BODY-OK" } } *>&1) | Out-String
+if ($probeOut -match "BODY-OK" -and $probeOut -notmatch "Cannot find path") {
+    pass "lock acquire is silent when no lock exists"
+} else { fail ("lock acquire output: " + ($probeOut.Trim() -replace "`r`n", " | ")) }
+$env:HERDR_PI_STATE_ROOT = Join-Path $S "state"
+
 Say ""
 # cleanup sandbox
 try { Remove-Item -Recurse -Force $S -ErrorAction SilentlyContinue } catch {}

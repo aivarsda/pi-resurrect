@@ -176,13 +176,15 @@ function Invoke-PiManaged {
             # PI_RESTORE_LOCK_RETRIES overrides the budget (CI smoke tests use a larger one).
             $LockRetries = if ($env:PI_RESTORE_LOCK_RETRIES) { [int]$env:PI_RESTORE_LOCK_RETRIES } else { 20 }
             for ($i = 0; $i -lt $LockRetries; $i++) {
-                if (Test-Path -LiteralPath $LockDir -PathType Container) {
-                    try {
-                        if (((Get-Date) - (Get-Item -LiteralPath $LockDir).LastWriteTime).TotalMilliseconds -gt 30000) {
-                            Remove-Item -LiteralPath $LockDir -Recurse -Force -ErrorAction SilentlyContinue
-                            continue
-                        }
-                    } catch { continue }
+                # One probe, no Test-Path window: another pane's wrapper can release the
+                # lock between "does it exist" and "how old is it", and Get-Item then emits
+                # a non-terminating "Cannot find path" that try/catch cannot swallow.
+                $lockItem = Get-Item -LiteralPath $LockDir -ErrorAction SilentlyContinue
+                if ($lockItem) {
+                    if (((Get-Date) - $lockItem.LastWriteTime).TotalMilliseconds -gt 30000) {
+                        Remove-Item -LiteralPath $LockDir -Recurse -Force -ErrorAction SilentlyContinue
+                        continue
+                    }
                     Start-Sleep -Milliseconds 50
                     continue
                 }

@@ -34,13 +34,15 @@ function Invoke-PiRestoreLocked {
     $acquired = $false
     try {
         for ($i = 0; $i -lt 20; $i++) {
-            if (Test-Path -LiteralPath $LockDir -PathType Container) {
-                try {
-                    if (((Get-Date) - (Get-Item -LiteralPath $LockDir).LastWriteTime).TotalMilliseconds -gt 30000) {
-                        Remove-Item -LiteralPath $LockDir -Recurse -Force -ErrorAction SilentlyContinue
-                        continue
-                    }
-                } catch { continue }
+            # Single probe: a peer process can drop the lock between Test-Path and
+            # Get-Item, and Get-Item then prints a non-terminating "Cannot find path"
+            # error (try/catch does not catch non-terminating errors).
+            $lockItem = Get-Item -LiteralPath $LockDir -ErrorAction SilentlyContinue
+            if ($lockItem) {
+                if (((Get-Date) - $lockItem.LastWriteTime).TotalMilliseconds -gt 30000) {
+                    Remove-Item -LiteralPath $LockDir -Recurse -Force -ErrorAction SilentlyContinue
+                    continue
+                }
                 Start-Sleep -Milliseconds 50
                 continue
             }

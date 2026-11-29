@@ -1,0 +1,5 @@
+# Repository stores LF; Windows checkouts of PowerShell scripts keep CRLF.
+# Without an explicit text attribute git can mark a .ps1 as binary ("i/-text"),
+# which silently disables end-of-line normalisation for that file.
+* text=auto eol=lf
+*.ps1 text eol=crlf

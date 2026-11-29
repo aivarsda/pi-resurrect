@@ -11,48 +11,80 @@ $ErrorActionPreference = "Stop"
 function Info($msg) { Write-Host "[pi-session-restore] $msg" -ForegroundColor Cyan }
 
 # ---------- 1. PowerShell profile wrapper ----------
-$profilePath = $PROFILE
-if ($env:PI_RESTORE_PROFILE_OVERRIDE) { $profilePath = $env:PI_RESTORE_PROFILE_OVERRIDE }
 $wrapperSource = Join-Path $PSScriptRoot "profile-wrapper-snippet.ps1"
 $wrapperText = Get-Content $wrapperSource -Raw
 
-if ($WhatIfOnly) {
-    Info "WhatIf: would write wrapper block to $profilePath"
-} elseif (Test-Path -LiteralPath $profilePath) {
-    $existing = Get-Content $profilePath -Raw
-$hasCurrent = $existing.Contains($script:PI_RESTORE_PROFILE_MARKER)
-$hasLegacy = $existing.Contains($script:PI_RESTORE_PROFILE_MARKER_LEGACY)
-if ($hasCurrent -or $hasLegacy) {
-    $newBlock = $script:PI_RESTORE_PROFILE_MARKER + "`n" + $wrapperText + "`n" + $script:PI_RESTORE_PROFILE_ENDMARKER
+function Update-PiRestoreProfile {
+    # Write/refresh the wrapper block in one profile. -CreateIfMissing writes a new
+    # profile; -OnlyIfBlock touches a profile only when it already carries a block
+    # (used for the other PowerShell host's profile, so install never creates one).
+    param(
+        [Parameter(Mandatory)][string]$Path,
+        [switch]$CreateIfMissing,
+        [switch]$OnlyIfBlock
+    )
+    $marker = $script:PI_RESTORE_PROFILE_MARKER
+    $legacy = $script:PI_RESTORE_PROFILE_MARKER_LEGACY
+    $endMarker = $script:PI_RESTORE_PROFILE_ENDMARKER
+    $endLegacy = $script:PI_RESTORE_PROFILE_ENDMARKER_LEGACY
+    $newBlock = $marker + "`n" + $wrapperText + "`n" + $endMarker
+
+    if (-not (Test-Path -LiteralPath $Path)) {
+        if (-not $CreateIfMissing) { return }
+        $dir = Split-Path -Parent $Path
+        if ($dir -and -not (Test-Path -LiteralPath $dir)) { New-Item -ItemType Directory -Force -Path $dir | Out-Null }
+        [System.IO.File]::WriteAllText($Path, "$newBlock`n")
+        Info "Created $Path with wrapper block"
+        return
+    }
+
+    $existing = Get-Content $Path -Raw
+    $hasCurrent = $existing.Contains($marker)
+    $hasLegacy = $existing.Contains($legacy)
+
+    if (-not ($hasCurrent -or $hasLegacy)) {
+        if ($OnlyIfBlock) { return }
+        $backup = "$Path.bak-pi-restore"
+        Copy-Item -LiteralPath $Path -Destination $backup -Force
+        Add-Content -LiteralPath $Path -Value "`n$newBlock"
+        Info "Wrapper block appended to $Path (backup: $backup)"
+        return
+    }
+
     # MatchEvaluator overload: wrapperText contains $HOME/$env: which a plain
     # -replace substitution would mangle ($1-style group expansion).
     $updated = $existing
     if ($hasCurrent) {
-        $pattern = "(?s)" + [regex]::Escape($script:PI_RESTORE_PROFILE_MARKER) + ".*?" + [regex]::Escape($script:PI_RESTORE_PROFILE_ENDMARKER)
+        $pattern = "(?s)" + [regex]::Escape($marker) + ".*?" + [regex]::Escape($endMarker)
         $updated = [regex]::Replace($updated, $pattern, { param($m) $newBlock })
     }
     if ($hasLegacy) {
-        $pattern = "(?s)\r?\n?" + [regex]::Escape($script:PI_RESTORE_PROFILE_MARKER_LEGACY) + ".*?" + [regex]::Escape($script:PI_RESTORE_PROFILE_ENDMARKER_LEGACY) + "\r?\n?"
+        $pattern = "(?s)\r?\n?" + [regex]::Escape($legacy) + ".*?" + [regex]::Escape($endLegacy) + "\r?\n?"
         # legacy-only installs are migrated in place to the current marker;
         # when a current block also exists it is simply removed.
         $replacement = if ($hasCurrent) { "" } else { $newBlock }
         $updated = [regex]::Replace($updated, $pattern, { param($m) $replacement })
     }
-    $backup = "$profilePath.bak-pi-restore"
-    Copy-Item -LiteralPath $profilePath -Destination $backup -Force
-    [System.IO.File]::WriteAllText($profilePath, $updated)
-    Info "Wrapper block refreshed in $profilePath (backup: $backup)"
-    } else {
-        $backup = "$profilePath.bak-pi-restore"
-        Copy-Item -LiteralPath $profilePath -Destination $backup -Force
-        Add-Content -LiteralPath $profilePath -Value "`n$($script:PI_RESTORE_PROFILE_MARKER)`n$wrapperText`n$($script:PI_RESTORE_PROFILE_ENDMARKER)"
-        Info "Wrapper block appended to $profilePath (backup: $backup)"
-    }
+    $backup = "$Path.bak-pi-restore"
+    Copy-Item -LiteralPath $Path -Destination $backup -Force
+    [System.IO.File]::WriteAllText($Path, $updated)
+    Info "Wrapper block refreshed in $Path (backup: $backup)"
+}
+
+if ($WhatIfOnly) {
+    Info "WhatIf: would write wrapper block to $PROFILE"
+} elseif ($env:PI_RESTORE_PROFILE_OVERRIDE) {
+    Update-PiRestoreProfile -Path $env:PI_RESTORE_PROFILE_OVERRIDE -CreateIfMissing
 } else {
-    $dir = Split-Path -Parent $profilePath
-    if (-not (Test-Path -LiteralPath $dir)) { New-Item -ItemType Directory -Force -Path $dir | Out-Null }
-    [System.IO.File]::WriteAllText($profilePath, "$($script:PI_RESTORE_PROFILE_MARKER)`n$wrapperText`n$($script:PI_RESTORE_PROFILE_ENDMARKER)`n")
-    Info "Created $profilePath with wrapper block"
+    # The invoking host's profile is always maintained; the other host's profile is
+    # refreshed too when it already carries a block, so pwsh 7 and Windows PowerShell
+    # 5.1 cannot drift apart (Herdr panes boot one, the operator types into whichever
+    # shell they opened).
+    Update-PiRestoreProfile -Path $PROFILE -CreateIfMissing
+    foreach ($hostDir in @("PowerShell", "WindowsPowerShell")) {
+        $other = Join-Path (Join-Path (Join-Path $HOME "Documents") $hostDir) "Microsoft.PowerShell_profile.ps1"
+        if ($other -ine $PROFILE) { Update-PiRestoreProfile -Path $other -OnlyIfBlock }
+    }
 }
 
 # ---------- 2. pi pointer extension ----------
