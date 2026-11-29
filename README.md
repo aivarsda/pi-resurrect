@@ -9,7 +9,7 @@
 
 ---
 
-https://github.com/user-attachments/assets/b56e5c45-873c-4ac5-9423-7ade40870610
+https://github.com/user-attachments/assets/a35250a6-ca1b-4d9d-9661-20374b56cffe
 
 *Live popup: browse the session tree, `Enter` jumps to that exact pane, `c` copies a
 row, `x x` clears a stale row, `Esc` closes instantly.*
