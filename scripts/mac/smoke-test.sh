@@ -324,7 +324,9 @@ else
     fail "node: in-place repaint (no screen clear)"
 fi
 plain_node=$(printf '%s' "$node_out" | node -e 'let d="";process.stdin.on("data",c=>d+=c).on("end",()=>{const e=String.fromCharCode(27);process.stdout.write(d.replace(new RegExp(e+"\[[0-9;?]*[A-Za-z]","g"),""))})')
-two_blank=$(printf '%s\n' "$plain_node" | awk '/ACTIONS/ && !done { idx=NR; done=1 } { line[NR]=$0 } END { if (idx > 2 && line[idx-1] == "" && line[idx-2] == "") print 1 }')
+# Same rule as the T5c check, computed in node: trim() tolerates ANSI residue and
+# trailing padding, which the earlier awk ($0 == "") comparison did not on macOS.
+two_blank=$(printf '%s' "$plain_node" | node -e 'let d="";process.stdin.on("data",c=>d+=c).on("end",()=>{const l=d.split(/\r?\n/);const i=l.findIndex(x=>x.trimStart().startsWith("ACTIONS"));process.stdout.write(i>=2&&l[i-1].trim()===""&&l[i-2].trim()===""?"1":"0")})')
 [ "$two_blank" = "1" ] && pass "node: two blank lines before ACTIONS" || fail "node: two blank lines before ACTIONS"
 case "$plain_node" in
     *"copy row c"*"copy id i"*) pass "node: copy row c listed before copy id i" ;;

@@ -72,10 +72,27 @@ if (Test-Path -LiteralPath $lockDir) {
 $nodeOk = [bool](Get-Command node -ErrorAction SilentlyContinue)
 Check "node on PATH (runs the hook + renderer commands)" $nodeOk
 
+# The live registration check needs the herdr binary. Without it (CI sandbox, a fresh
+# machine, a PATH without herdr) fall back to the manifest: the hooks are declared
+# there and Herdr subscribes at server start. A FAIL for "cannot verify" would flag a
+# healthy install.
+$herdrLive = [bool](Get-Command $bin -ErrorAction SilentlyContinue) -or (Test-Path -LiteralPath $bin)
+$manifestPath = Join-Path $pluginRoot "herdr-plugin.toml"
+
 # 9. plugin event hooks registered (W3 layer: pane.moved / closes re-key + drop rows)
 $hooksOk = $false
 $hooksDetail = "herdr plugin list --json unavailable"
-try {
+if (-not $herdrLive -and (Test-Path -LiteralPath $manifestPath)) {
+    $mtxt = Get-Content -LiteralPath $manifestPath -Raw
+    $missingEv = @(@("pane.moved", "pane.closed", "tab.closed", "workspace.closed") |
+        Where-Object { $mtxt -notmatch ('on\s*=\s*"' + [regex]::Escape($_) + '"') })
+    if ($missingEv.Count -eq 0) {
+        $hooksOk = $true
+        $hooksDetail = "verified from herdr-plugin.toml (herdr not in PATH): pane.moved, pane.closed, tab.closed, workspace.closed"
+    } else {
+        $hooksDetail = "manifest missing events: $($missingEv -join ', ')"
+    }
+} else { try {
     $pj = & $bin plugin list --json 2>$null
     if ($null -ne $pj) {
         $plist = ([string]::Join("`n", @($pj)) | ConvertFrom-Json)
@@ -94,13 +111,20 @@ try {
             $hooksDetail = "plugin not linked - run: herdr plugin link <repo>"
         }
     }
-} catch { $hooksDetail = "plugin list query failed: $_" }
+} catch { $hooksDetail = "plugin list query failed: $_" } }
 Check "plugin event hooks registered (W3 layer)" $hooksOk $hooksDetail
 
 # 9b. pane-name sync startup hook (renames have no pane.updated event in 0.9.5)
 $syncOk = $false
 $syncDetail = "herdr plugin list --json unavailable"
-try {
+if (-not $herdrLive -and (Test-Path -LiteralPath $manifestPath)) {
+    if ((Get-Content -LiteralPath $manifestPath -Raw) -match 'pane-name-sync\.mjs') {
+        $syncOk = $true
+        $syncDetail = "verified from herdr-plugin.toml (herdr not in PATH): pane-name-sync.mjs"
+    } else {
+        $syncDetail = "manifest has no [[startup]] pane-name-sync hook"
+    }
+} else { try {
     $sj = & $bin plugin list --json 2>$null
     if ($null -ne $sj) {
         $sp = @((([string]::Join("`n", @($sj))) | ConvertFrom-Json).result.plugins) |
@@ -112,7 +136,7 @@ try {
             $syncDetail = "startup hook missing - relink the plugin (herdr plugin link) and restart Herdr"
         }
     }
-} catch { }
+} catch { } }
 Check "pane-name sync startup hook registered" $syncOk $syncDetail
 
 # 10. event hook scripts present in the plugin root

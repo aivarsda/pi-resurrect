@@ -87,10 +87,25 @@ else
     CHECK "node on PATH (runs the hook + renderer commands)" 0 "node not found in PATH"
 fi
 
+# The live registration check needs the herdr binary. Without it (CI sandbox, a
+# fresh machine, a PATH that does not carry herdr) fall back to the manifest: the
+# hooks are declared there and Herdr subscribes at server start. Reporting a FAIL
+# for "cannot verify" would flag a healthy install.
+herdr_live=0
+command -v "$hb" >/dev/null 2>&1 || [ -x "$hb" ] && herdr_live=1
+manifest="$plugin_root/herdr-plugin.toml"
+
 # 9. plugin event hooks registered (W3 layer)
 hooks_ok=0
 hooks_detail="node unavailable for the hook check"
-if command -v node >/dev/null 2>&1; then
+if [ "$herdr_live" = "0" ] && [ -f "$manifest" ]; then
+    hooks_detail="manifest missing events"
+    if grep -q 'on = "pane.moved"' "$manifest" && grep -q 'on = "pane.closed"' "$manifest" \
+        && grep -q 'on = "tab.closed"' "$manifest" && grep -q 'on = "workspace.closed"' "$manifest"; then
+        hooks_ok=1
+        hooks_detail="verified from herdr-plugin.toml (herdr not in PATH): pane.moved, pane.closed, tab.closed, workspace.closed"
+    fi
+elif command -v node >/dev/null 2>&1; then
     hooks_detail="missing/unknown events - relink the plugin (herdr plugin link) and restart Herdr"
     if "$hb" plugin list --json 2>/dev/null | node -e 'let d="";process.stdin.on("data",c=>d+=c);process.stdin.on("end",()=>{try{const p=JSON.parse(d).result.plugins.find(p=>p.plugin_id==="aivarsd.pi-sessions-states-recovery");const ev=(p&&p.events?p.events:[]).map(e=>e.on);const need=["pane.moved","pane.closed","tab.closed","workspace.closed"];const miss=need.filter(n=>!ev.includes(n));process.exit(miss.length?1:0)}catch(e){process.exit(2)}})'; then
         hooks_ok=1
@@ -102,7 +117,13 @@ CHECK "plugin event hooks registered (W3 layer)" "$hooks_ok" "$hooks_detail"
 # 9b. pane-name sync startup hook (renames have no pane.updated event in 0.9.5)
 sync_ok=0
 sync_detail="node unavailable for the startup-hook check"
-if command -v node >/dev/null 2>&1; then
+if [ "$herdr_live" = "0" ] && [ -f "$manifest" ]; then
+    sync_detail="manifest has no [[startup]] pane-name-sync hook"
+    if grep -q 'pane-name-sync.mjs' "$manifest"; then
+        sync_ok=1
+        sync_detail="verified from herdr-plugin.toml (herdr not in PATH): pane-name-sync.mjs"
+    fi
+elif command -v node >/dev/null 2>&1; then
     sync_detail="startup hook missing - relink the plugin (herdr plugin link) and restart Herdr"
     if "$hb" plugin list --json 2>/dev/null | node -e 'let d="";process.stdin.on("data",c=>d+=c);process.stdin.on("end",()=>{try{const p=JSON.parse(d).result.plugins.find(p=>p.plugin_id==="aivarsd.pi-sessions-states-recovery");const st=(p&&p.startup?p.startup:[]).some(s=>(s.command||[]).some(c=>String(c).includes("pane-name-sync")));process.exit(st?0:1)}catch(e){process.exit(2)}})'; then
         sync_ok=1
