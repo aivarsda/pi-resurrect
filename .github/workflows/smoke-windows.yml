@@ -1,0 +1,41 @@
+name: smoke-windows
+
+# Validates the Windows layer of pi Sessions States Recovery on a real Windows
+# runner: PowerShell 5.1 (plugin action host) + pwsh 7 (wrapper runtime), NTFS
+# atomic-rename semantics. Runs on every push.
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  smoke-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install pi (launcher target for Get-PiLauncher; stubbed in the suite)
+        run: npm install -g @earendil-works/pi-coding-agent@^1
+
+      - name: Parse-check all PS1 files (Windows PowerShell 5.1 = action host)
+        shell: powershell
+        run: |
+          $files = Get-ChildItem "scripts" -Recurse -Filter *.ps1
+          $failed = $false
+          foreach ($f in $files) {
+            $e = $null
+            [System.Management.Automation.Language.Parser]::ParseFile($f.FullName, [ref]$null, [ref]$e) | Out-Null
+            if ($e.Count -gt 0) { Write-Host "PARSE FAIL: $($f.Name)"; $e | ForEach-Object { Write-Host $_.Message }; $failed = $true }
+            else { Write-Host "parse ok: $($f.Name)" }
+          }
+          if ($failed) { exit 1 }
+
+      - name: Run smoke test (pwsh 7)
+        shell: pwsh
+        run: ./scripts/win/smoke-test.ps1

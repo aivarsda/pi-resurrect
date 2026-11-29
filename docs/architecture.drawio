@@ -1,0 +1,181 @@
+<mxfile host="app">
+  <diagram id="pi-tsv-v3-arch" name="pi_sessions v3 architecture">
+    <mxGraphModel dx="800" dy="600" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1585" pageHeight="1220" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="title" value="pi_sessions.tsv — contract v3 · writers → shared guard → store → readers" style="text;html=1;fontSize=18;fontStyle=1;align=left;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="65" y="40" width="1480" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="herdr" value="&lt;b&gt;Herdr server — source of truth&lt;/b&gt;&lt;br&gt;socket API: herdr api snapshot&lt;br&gt;panes: pane_id · tab_id · workspace_id · label&lt;br&gt;tabs / workspaces: labels&lt;br&gt;events: pane_moved · pane_closed · …&lt;br&gt;persists session.json → public_pane_numbers /&lt;br&gt;public_tab_numbers ⇒ ids deterministic across relaunch" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=10;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="65" y="100" width="400" height="160" as="geometry"/>
+        </mxCell>
+        <mxCell id="env" value="&lt;b&gt;Pane process env (injected at spawn)&lt;/b&gt;&lt;br&gt;HERDR_WORKSPACE_ID = w1&lt;br&gt;HERDR_TAB_ID = w1:tG&lt;br&gt;HERDR_PANE_ID = w1:p1G&lt;br&gt;HERDR_ENV=1 · HERDR_BIN_PATH · HERDR_SOCKET_PATH&lt;br&gt;⇒ pane_id = ws + tab_suffix + pane_suffix = w1:tG:p1G" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=10;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="545" y="100" width="480" height="160" as="geometry"/>
+        </mxCell>
+        <mxCell id="sessfiles" value="&lt;b&gt;pi session files&lt;/b&gt;&lt;br&gt;~/.pi/agent/sessions/&amp;lt;proj&amp;gt;/&amp;lt;ts&amp;gt;_&amp;lt;uuid&amp;gt;.jsonl&lt;br&gt;source of session_id (UUID) and session_name&lt;br&gt;(session_info events) — read by extension (head+tail)&lt;br&gt;and renderers; referenced by path in the TSV" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a4;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=10;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="1105" y="100" width="400" height="160" as="geometry"/>
+        </mxCell>
+        <mxCell id="writersBox" value="WRITERS — build pane_id from env · upsert via dir-lock + tmp + atomic rename" style="rounded=1;html=1;container=1;collapsible=0;fillColor=#ffffff;strokeColor=#999999;dashed=1;verticalAlign=top;align=left;spacingLeft=12;spacingTop=6;fontSize=13;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="65" y="320" width="400" height="580" as="geometry"/>
+        </mxCell>
+        <mxCell id="ext" value="&lt;b&gt;pi extension — pi-session-pointer.ts&lt;/b&gt;&lt;br&gt;triggers: session_start · session_info_changed (/name)&lt;br&gt;pane_name = ws_label:tab_label[:pane_label]&lt;br&gt;(structural — no session-name fallback)&lt;br&gt;session_id from file name · session_name from event&lt;br&gt;resolves labels via herdr api snapshot" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=10;fontSize=11;" vertex="1" parent="writersBox">
+          <mxGeometry x="20" y="50" width="360" height="180" as="geometry"/>
+        </mxCell>
+        <mxCell id="wrapper" value="&lt;b&gt;Shell wrappers — Invoke-PiManaged (PS) · pi() (zsh)&lt;/b&gt;&lt;br&gt;explicit pi --session / --name → upsert row&lt;br&gt;(empty pane_name — enriched at next session_start)&lt;br&gt;outside Herdr: wt_$WT_SESSION · pane_$PID fallback" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=10;fontSize=11;" vertex="1" parent="writersBox">
+          <mxGeometry x="20" y="250" width="360" height="140" as="geometry"/>
+        </mxCell>
+        <mxCell id="hooks" value="&lt;b&gt;Plugin event hooks (v3)&lt;/b&gt;&lt;br&gt;pane.moved → re-key row (binding follows pane)&lt;br&gt;pane.closed · tab.closed · workspace.closed → drop row&lt;br&gt;prune = safety net only · HERDR_PLUGIN_EVENT_JSON payload" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=10;fontSize=11;" vertex="1" parent="writersBox">
+          <mxGeometry x="20" y="410" width="360" height="140" as="geometry"/>
+        </mxCell>
+        <mxCell id="store" value="&lt;b&gt;STATE STORE — ~/.herdr/state/pi_sessions.tsv (contract v3)&lt;/b&gt;&lt;br&gt;pane_id · pane_name · session_id · session_name · updated_at · session_file_path&lt;br&gt;pane_id = w1:tG:p1G — composite from env (stable across relaunch · re-keyed on move)&lt;br&gt;pane_name = .pi:pi · .pi:pi:my pane — structural (no session-name fallback)&lt;br&gt;guard: .pi_sessions.lock/ dir-lock (20×50 ms · TTL 30 s) · tmp + atomic rename&lt;br&gt;legacy rows (3-col · old key w4:pH) upgraded on touch · prune upgrades whole file" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=10;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="545" y="460" width="480" height="300" as="geometry"/>
+        </mxCell>
+        <mxCell id="readersBox" value="READERS" style="rounded=1;html=1;container=1;collapsible=0;fillColor=#ffffff;strokeColor=#999999;dashed=1;verticalAlign=top;align=left;spacingLeft=12;spacingTop=6;fontSize=13;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="1105" y="320" width="400" height="820" as="geometry"/>
+        </mxCell>
+        <mxCell id="restore" value="&lt;b&gt;Restore — bare pi after relaunch&lt;/b&gt;&lt;br&gt;wrapper rebuilds composite from env → exact row match&lt;br&gt;legacy fallback: ^ws:[^:]*:paneSuffix$ regex&lt;br&gt;exec pi --session &amp;lt;path&amp;gt; · name:x self-heal" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=10;fontSize=11;" vertex="1" parent="readersBox">
+          <mxGeometry x="20" y="50" width="360" height="150" as="geometry"/>
+        </mxCell>
+        <mxCell id="openpath" value="&lt;b&gt;Open path — keybinding/action → popup-open.mjs&lt;/b&gt;&lt;br&gt;store rows + focused tab area.height → natural height&lt;br&gt;height = min(content, 40% of terminal) · width 80%&lt;br&gt;plugin.pane.open over HERDR_SOCKET_PATH (JSON line)&lt;br&gt;ui_busy → close stale popup + retry · --height-only for tests" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=10;fontSize=11;" vertex="1" parent="readersBox">
+          <mxGeometry x="20" y="220" width="360" height="150" as="geometry"/>
+        </mxCell>
+        <mxCell id="popup" value="&lt;b&gt;Live popup — status-pane.mjs (Node host)&lt;/b&gt;&lt;br&gt;manifest pane: node scripts/shared/status-pane.mjs&lt;br&gt;one process: render + enrich (enrichRows in-process)&lt;br&gt;lock-free read · 1 herdr api snapshot per refresh&lt;br&gt;live/stale vs snapshot · PANE col &amp;lt;ws&amp;gt;:&amp;lt;tab&amp;gt;[:&amp;lt;pane&amp;gt;]&lt;br&gt;first paint = last enriched frame (tmp cache, 1 h TTL)&lt;br&gt;fixed viewport 80% × ≤40% · scroll table · pinned footer&lt;br&gt;keys: ↑↓ PgUp/PgDn · Enter focus · c row · i/n · x x" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=10;fontSize=11;" vertex="1" parent="readersBox">
+          <mxGeometry x="20" y="420" width="360" height="200" as="geometry"/>
+        </mxCell>
+        <mxCell id="prunedoc" value="&lt;b&gt;prune.ps1/.sh · doctor.ps1/.sh&lt;/b&gt;&lt;br&gt;prune: safety net — drops rows whose pane is gone everywhere&lt;br&gt;or whose session file is missing · keeps moved-pane rows&lt;br&gt;(pane-existence probe &amp;lt;ws&amp;gt;:&amp;lt;pane_suffix&amp;gt;) · upgrades legacy rows&lt;br&gt;doctor: validates all layers end-to-end" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;align=left;verticalAlign=middle;spacingLeft=10;spacingRight=10;fontSize=11;" vertex="1" parent="readersBox">
+          <mxGeometry x="20" y="660" width="360" height="140" as="geometry"/>
+        </mxCell>
+        <mxCell id="eA" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#666666;fontSize=10;fontColor=#333333;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="herdr" target="ext">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="265" y="330"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="eB" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#666666;fontSize=10;fontColor=#333333;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="herdr" target="env">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="505" y="180"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="eB-label" value="injects env" style="edgeLabel;html=1;fontSize=10;fontColor=#333333;labelBackgroundColor=#ffffff;" vertex="1" connectable="0" parent="eB">
+          <mxGeometry x="0" y="0" relative="1" as="geometry">
+            <mxPoint x="0" y="-14" as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="eC" value="session UUID + names (read from files)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#666666;fontSize=10;fontColor=#333333;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="sessfiles" target="readersBox">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1305" y="290"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="eD1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#666666;fontSize=10;fontColor=#333333;labelBackgroundColor=#ffffff;exitX=0;exitY=0.9;entryX=1;entryY=0.5;" edge="1" parent="1" source="env" target="ext">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="485" y="244"/>
+              <mxPoint x="485" y="460"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="eD2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#666666;fontSize=10;fontColor=#333333;labelBackgroundColor=#ffffff;exitX=0;exitY=1;entryX=1;entryY=0.5;" edge="1" parent="1" source="env" target="wrapper">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="495" y="260"/>
+              <mxPoint x="495" y="640"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="eD3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#666666;fontSize=10;fontColor=#333333;labelBackgroundColor=#ffffff;exitX=0.92;exitY=1;entryX=0;entryY=0.5;" edge="1" parent="1" source="env" target="restore">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="986" y="285"/>
+              <mxPoint x="1065" y="285"/>
+              <mxPoint x="1065" y="445"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="eE" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#666666;fontSize=10;fontColor=#333333;labelBackgroundColor=#ffffff;exitX=1;exitY=0.72;entryX=0;entryY=0.13;" edge="1" parent="1" source="ext" target="store">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="505" y="500"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="eE-label" value="upsert" style="edgeLabel;html=1;fontSize=10;fontColor=#333333;labelBackgroundColor=#ffffff;" vertex="1" connectable="0" parent="eE">
+          <mxGeometry x="0" y="0" relative="1" as="geometry">
+            <mxPoint x="-25" y="-14" as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="eF" value="upsert (binding)" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#666666;fontSize=10;fontColor=#333333;labelBackgroundColor=#ffffff;exitX=1;exitY=0.71;entryX=0;entryY=0.7;" edge="1" parent="1" source="wrapper" target="store">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="505" y="670"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="eG" value="re-key / drop rows" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#666666;fontSize=10;fontColor=#333333;labelBackgroundColor=#ffffff;exitX=1;exitY=0.43;entryX=0.17;entryY=1;" edge="1" parent="1" source="hooks" target="store">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="625" y="790"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="eH" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#666666;fontSize=10;fontColor=#333333;labelBackgroundColor=#ffffff;exitX=1;exitY=0.13;entryX=0;entryY=0.86;" edge="1" parent="1" source="store" target="restore">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1065" y="499"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="eH-label" value="path" style="edgeLabel;html=1;fontSize=10;fontColor=#333333;labelBackgroundColor=#ffffff;" vertex="1" connectable="0" parent="eH">
+          <mxGeometry x="0" y="0" relative="1" as="geometry">
+            <mxPoint x="0" y="-14" as="offset"/>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="eI" value="rows" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#666666;fontSize=10;fontColor=#333333;labelBackgroundColor=#ffffff;exitX=1;exitY=0.62;entryX=0;entryY=0.5;" edge="1" parent="1" source="store" target="popup">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1065" y="646"/>
+              <mxPoint x="1065" y="840"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="eJ" value="rows" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#666666;fontSize=10;fontColor=#333333;labelBackgroundColor=#ffffff;exitX=1;exitY=0.97;entryX=0;entryY=0.5;" edge="1" parent="1" source="store" target="prunedoc">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1045" y="751"/>
+              <mxPoint x="1045" y="1050"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="eL" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#666666;fontSize=10;fontColor=#333333;labelBackgroundColor=#ffffff;exitX=1;exitY=0.517;entryX=0;entryY=0.5;" edge="1" parent="1" source="store" target="openpath">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1065" y="615"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="eM" value="opens pane" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#b85450;fontSize=10;fontColor=#333333;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="openpath" target="popup">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1305" y="715"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="eK" value="snapshot per refresh → enrich · stale flag" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#666666;fontSize=10;fontColor=#333333;labelBackgroundColor=#ffffff;exitX=0;exitY=0.75;entryX=1;entryY=0.5;" edge="1" parent="1" source="herdr" target="popup">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="40" y="220"/>
+              <mxPoint x="40" y="1180"/>
+              <mxPoint x="1545" y="1180"/>
+              <mxPoint x="1545" y="840"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

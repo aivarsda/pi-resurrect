@@ -1,0 +1,26 @@
+name: smoke-macos
+
+# Validates the POSIX layer of pi Sessions States Recovery on real macOS hardware:
+# zsh default shell, stat -f, APFS rename(2) semantics. Runs on every push.
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  smoke-macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install pi (launcher target; the suite shadows it with a stub)
+        run: npm install -g @earendil-works/pi-coding-agent@^1
+
+      - name: Run smoke test
+        run: sh scripts/mac/smoke-test.sh

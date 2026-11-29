@@ -1,0 +1,154 @@
+id = "aivarsd.pi-sessions-states-recovery"
+name = "pi Sessions States Recovery"
+version = "0.7.2"
+min_herdr_version = "0.9.5"
+platforms = ["macos", "windows"]
+description = "Multi-OS dynamic per-pane pi session state recovery across Herdr restarts: a shell 'pi' wrapper (zsh/bash) + PowerShell wrapper + pi extension + Herdr event hooks keep one per-pane session-pointer table (pi_sessions.tsv, contract v3: composite env-built pane_id <ws>:<tab>:<pane>, structural pane_name <ws>:<tab>[:<pane>]), so bare 'pi' re-attaches to the last active session. Hooks re-key rows on pane.moved and drop rows on pane/tab/workspace close; stale rows are anomalies, not routine state. Ships install/doctor/status/prune actions on both platforms."
+
+# ---------- build (one-time setup per platform; idempotent, backs up rc/profile first) ----------
+[[build]]
+platforms = ["macos"]
+command = ["/bin/sh", "scripts/mac/install.sh"]
+
+[[build]]
+platforms = ["windows"]
+command = ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "scripts/win/install.ps1"]
+
+# ---------- actions: macOS/Linux (sh) ----------
+# Action ids must be globally unique across platforms; Windows variants carry
+# the -windows suffix and gate with the item-level platforms key.
+
+[[actions]]
+id = "install"
+platforms = ["macos"]
+title = "pi Sessions States Recovery: install wrapper + extension + state store"
+command = ["/bin/sh", "scripts/mac/install.sh"]
+
+[[actions]]
+id = "status"
+platforms = ["macos"]
+title = "pi Sessions States Recovery: show session-pointer table"
+command = ["/bin/sh", "scripts/mac/status.sh"]
+
+[[actions]]
+id = "doctor"
+platforms = ["macos"]
+title = "pi Sessions States Recovery: verify installation health"
+command = ["/bin/sh", "scripts/mac/doctor.sh"]
+
+[[actions]]
+id = "prune"
+platforms = ["macos"]
+title = "pi Sessions States Recovery: remove stale pointer rows"
+command = ["/bin/sh", "scripts/mac/prune.sh"]
+
+[[actions]]
+id = "uninstall"
+platforms = ["macos"]
+title = "pi Sessions States Recovery: remove wrapper + extension (keeps state)"
+command = ["/bin/sh", "scripts/mac/uninstall.sh"]
+
+# ---------- actions: Windows (PowerShell) ----------
+
+[[actions]]
+id = "install-windows"
+platforms = ["windows"]
+title = "pi Sessions States Recovery: install wrapper + extension + state store"
+command = ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "scripts/win/install.ps1"]
+
+[[actions]]
+id = "status-windows"
+platforms = ["windows"]
+title = "pi Sessions States Recovery: show session-pointer table"
+command = ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "scripts/win/status.ps1"]
+
+[[actions]]
+id = "doctor-windows"
+platforms = ["windows"]
+title = "pi Sessions States Recovery: verify installation health"
+command = ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "scripts/win/doctor.ps1"]
+
+[[actions]]
+id = "prune-windows"
+platforms = ["windows"]
+title = "pi Sessions States Recovery: remove stale pointer rows"
+command = ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "scripts/win/prune.ps1"]
+
+[[events]]
+on = "pane.moved"
+command = ["node", "scripts/shared/pane-moved-hook.mjs"]
+
+[[events]]
+on = "pane.closed"
+command = ["node", "scripts/shared/pane-closed-hook.mjs"]
+
+[[events]]
+on = "tab.closed"
+command = ["node", "scripts/shared/pane-closed-hook.mjs"]
+
+[[events]]
+on = "workspace.closed"
+command = ["node", "scripts/shared/pane-closed-hook.mjs"]
+
+# pane.updated: NOT yet a recognized plugin event in Herdr 0.9.5 (link-time
+# warning "unknown event"). scripts/shared/pane-updated-hook.mjs is implemented
+# and smoke-tested - register it here once Herdr exposes pane.updated.
+
+# Pane/tab renames converge into the store at each Herdr server start (plus on
+# popup-open and prune), because 0.9.5 has no pane.updated event. The hook polls
+# the snapshot briefly and writes only drifted pane_name values, never rows.
+[[startup]]
+command = ["node", "scripts/shared/pane-name-sync.mjs"]
+
+# Live popup pane: shows the session-pointer table, refreshes every 3s, q/Esc closes.
+# Pane ids must be unique per plugin (even across platforms), so Windows uses id
+# "status-win". Verified live: `plugin pane open` resolves relative commands from
+# the plugin root on both Windows and macOS.
+# Popup size: width 80% fixed; height capped at 70% of the terminal. The
+# open-status actions compute a content-fitted height per open via the
+# plugin.pane.open socket request (popup-open.mjs); this manifest height is
+# the fallback for direct `herdr plugin pane open` calls (no size flags).
+# Content taller than the popup scrolls vertically inside it.
+[[panes]]
+id = "status"
+title = "Pi Sessions Recovery State"
+placement = "popup"
+width = "80%"
+height = "60%"
+platforms = ["macos"]
+command = ["node", "scripts/shared/status-pane.mjs"]
+
+[[panes]]
+id = "status-win"
+title = "Pi Sessions Recovery State"
+placement = "popup"
+width = "80%"
+height = "60%"
+platforms = ["windows"]
+command = ["node", "scripts/shared/status-pane.mjs"]
+
+# Opens the popup pane via HERDR_BIN_PATH (portable across socket transports).
+# Both platforms call popup-open directly (fitted height, ui_busy self-heal);
+# the per-platform opener wrappers were deleted (single open path).
+# Keybindable: [[keys.command]] key = "alt+s" type = "plugin_action"
+#              command = "aivarsd.pi-sessions-states-recovery.open-status"
+[[actions]]
+id = "open-status"
+title = "pi Session States: open live status popup"
+contexts = ["pane", "workspace"]
+platforms = ["macos"]
+command = ["node", "scripts/shared/popup-open.mjs", "aivarsd.pi-sessions-states-recovery", "status"]
+
+[[actions]]
+id = "open-status-windows"
+title = "pi Session States: open live status popup"
+contexts = ["pane", "workspace"]
+platforms = ["windows"]
+command = ["node", "scripts/shared/popup-open.mjs", "aivarsd.pi-sessions-states-recovery", "status-win"]
+
+[[actions]]
+id = "uninstall-windows"
+platforms = ["windows"]
+title = "pi Sessions States Recovery: remove wrapper + extension (keeps state)"
+command = ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "scripts/win/uninstall.ps1"]
+

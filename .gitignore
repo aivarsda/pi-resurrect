@@ -1,0 +1,5 @@
+# plugin artifacts
+*.bak
+*.tmp
+operator_scratch*.md
+docs/release_plan.md
