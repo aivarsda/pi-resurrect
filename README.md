@@ -4,8 +4,15 @@
 <br>**Platforms:** Windows (PowerShell 7+ / pwsh) + macOS (zsh/bash)
 <br>**Requires:** Herdr >= 0.9.5 (event hooks)
 <br>**License:** MIT
-<br>**Install:** `herdr plugin install <github-user>/herdr-pi-sessions-recovery`
+<br>**Install:** `herdr plugin install aivarsda/herdr-pi-sessions-recovery`
 <br>**Changelog:** [`changelog.md`](changelog.md)
+
+---
+
+https://github.com/user-attachments/assets/b56e5c45-873c-4ac5-9423-7ade40870610
+
+*Live popup: browse the session tree, `Enter` jumps to that exact pane, `c` copies a
+row, `x x` clears a stale row, `Esc` closes instantly.*
 
 ---
 
@@ -302,7 +309,7 @@ and the pi extension activate per pane process, so relaunch panes after installi
 From a pane inside Herdr (the build step runs the installer for your platform):
 
 ```
-herdr plugin install <github-user>/herdr-pi-sessions-recovery
+herdr plugin install aivarsda/herdr-pi-sessions-recovery
 ```
 
 ### What the installer does (per platform)
