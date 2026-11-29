@@ -4,13 +4,14 @@
 <br>**Platforms:** Windows (PowerShell 7+ / pwsh) + macOS (zsh/bash)
 <br>**Requires:** Herdr >= 0.9.5 (event hooks)
 <br>**License:** MIT
+<br>**Install:** `herdr plugin install <github-user>/herdr-pi-sessions-recovery`
 <br>**Changelog:** [`changelog.md`](changelog.md)
 
 ---
 
-## 1. Intro
+## Intro
 
-After Herder server crashes/restarts, it can restore layouts and tabs, but not the 
+After Herdr server crashes/restarts, it can restore layouts and tabs, but not the 
 state of the programs inside the panes.
 
 This is, in fact, a known and fundamental problem of every terminal multiplexer: tmux
@@ -301,7 +302,7 @@ and the pi extension activate per pane process, so relaunch panes after installi
 From a pane inside Herdr (the build step runs the installer for your platform):
 
 ```
-herdr plugin install <github-user>/herdr-pi-sessions-states-recovery-multios
+herdr plugin install <github-user>/herdr-pi-sessions-recovery
 ```
 
 ### What the installer does (per platform)
@@ -547,12 +548,16 @@ then restart Herdr (or simply delete the `default_shell` line the installer adde
 
 For publishing to the herdr.dev plugin marketplace:
 
-1. Public GitHub repo (`herdr-pi-sessions-states-recovery-multios`), push, tag `v0.7.2`.
+1. Public GitHub repo `herdr-pi-sessions-recovery`, default branch `main`, pushed
+   with the tag (`v0.7.2`).
 2. GitHub topic `herdr-plugin` → the marketplace auto-indexes within ~30 min
    (requires `herdr-plugin.toml` on the default branch — already at the repo root).
 3. Repo description on the card; do not fork or archive.
-4. CI green on real runners — note the macOS suite has never run on real Apple hardware.
-5. Set the real git identity before pushing (local commits are authored `aivars <aivars@local>`).
+4. CI green on real runners: `.github/workflows/smoke-macos.yml` on `macos-latest`
+   and `.github/workflows/smoke-windows.yml` on `windows-latest` run the sandboxed
+   suites on every push.
+5. Version agreement per release: `herdr-plugin.toml` `version`, the `### <version>`
+   heading in `changelog.md`, and the git tag must all match (`0.7.2` / `v0.7.2`).
 
 ## 5. Privacy & data
 
@@ -561,9 +566,17 @@ telemetry, no session content is copied — only references.
 
 What exactly is stored, for security review:
 
-- **Local filesystem paths** of pi session files and Herdr pane ids — nothing else.
-- **No secrets**: no tokens, API keys, conversation content, model names, or prompts.
-  A session path reveals only that a session exists and where pi stores it.
+- **Layout identity**: the Herdr pane id (`<workspace>:<tab>:<pane>`) and the
+  structural label (`<workspace_label>:<tab_label>[:<pane_label>]`), so a row can be
+  matched to a live pane after a restart.
+- **Session reference**: the pi session UUID, the session's display name, and the
+  full path of its `.jsonl` file under `~/.pi/agent/sessions/`.
+- **Context**: the last write timestamp, the model identifier the session is using
+  (e.g. `z-ai/glm-5.3-flash`) and the project directory pi runs in.
+- **No secrets**: no tokens, API keys, conversation content, prompts or tool output.
+  A session path reveals only that a session exists and where pi stores it; the model
+  identifier and the project directory name are already visible in any pi session
+  listing.
 - **No third parties**: the file is read/written exclusively by the wrapper (your
   shell), the pi extension (your agent process), and the event hooks (spawned by
   Herdr on your machine).

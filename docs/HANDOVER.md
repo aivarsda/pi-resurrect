@@ -12,19 +12,20 @@ architecture, state-file spec (contract v3), event hooks, restore behavior and t
 changelog: see `README.md` and `changelog.md`. The architecture diagram lives at
 `docs/architecture.png` (source: `docs/architecture.drawio`).
 
-## Current state (released `v0.7.1` = `c4da460`; popup runs on the Node host)
+## Current state (0.7.2; popup runs on the Node host)
 
-- Repo: `C:\Users\AIVARS\.pi\scratch\herdr-pi-sessions-states-recovery-multios`
-- Git: `e3fd065` = v0.5.0 (contract v3) -> `16c8935` (install-and-go) ->
-  `d55d8e6`/`49fafb2`/`1032a97`/`0b5fdf3` (popup tree, model column, content-driven
-  columns, open-path quick wins) -> `03311ea` (Node renderer host + adaptive height)
-  -> `de85cb9` (copy row `c`, clear-stale on `x`) -> `2c76ae4` (binding docs) ->
-  `54cecdb` (release 0.6.0, tag `v0.6.0`) -> `75d150d` (anomaly-box geometry +
-  `tab.closed` fix, tag `v0.7.0`) -> `2a46d21` (legacy renderers deleted) ->
-  `3255981` (macOS parity, opener wrappers deleted) -> `cadad3a` (pane-name sync)
-  -> `c4da460` (release 0.7.1, tag `v0.7.1`). Nothing pushed; no remote configured.
-  Author for new commits is `aiv.bars <aiv.bars@gmail.com>` (3 older commits are
-  `aivars <aivars@local>`).
+- Public repo: `C:\repos\herdr-pi-sessions-recovery` (default branch `main`). Its
+  history starts at one import commit (`2972d65`, 0.7.2): the project was published
+  from a squashed snapshot, so the development trail lives in the private dev tree
+  (below), not in the public repo.
+- Dev tree: `C:\Users\AIVARS\.pi\scratch\herdr-pi-sessions-states-recovery-multios`
+  (full history: `e3fd065` = v0.5.0 contract v3 -> `16c8935` install-and-go -> popup
+  tree / model column / content-driven widths / open-path wins -> `03311ea` Node host
+  + adaptive height -> `de85cb9` copy row `c` + `x x` -> `54cecdb` tag `v0.6.0` ->
+  `75d150d` tag `v0.7.0` -> `2a46d21` legacy renderers deleted -> `3255981` macOS
+  parity -> `cadad3a` pane-name sync -> `c4da460` tag `v0.7.1` -> `16c8d6f` tag
+  `v0.7.2` -> `c04b1b8` publish prep).
+- Author: `Aivars Dalderis <aiv.bars@gmail.com>` in the public repo.
 - **Popup host**: `scripts/shared/status-pane.mjs` on both platforms (manifest
   panes `command = ["node", "scripts/shared/status-pane.mjs"]`). One process does
   render + enrichment (`enrichRows` from `snapshot-map.mjs` in-process, one
@@ -150,11 +151,12 @@ changelog: see `README.md` and `changelog.md`. The architecture diagram lives at
 2. **macOS on real Apple hardware** - the worktree copy runs the POSIX suite under
    git-bash here; CI (`.github/workflows/smoke-macos.yml`) has never executed on a
    real Mac.
-3. **Publish** - push the repo + the marketplace checklist in README (tag `v0.7.1`
-   already exists locally; nothing has been pushed, no remote configured).
-4. **Folder consolidation** - `-multios` is the canonical, linked tree; the
-   `C:\Users\AIVARS\.pi\scratch\herdr-pi-sessions-recovery` copy has no `.git`
-   and lags behind `v0.7.1`.
+3. **Publish** - the public tree is ready at `C:\repos\herdr-pi-sessions-recovery`
+   (one commit + tag `v0.7.2`, internal docs excluded). Remaining: create the GitHub
+   repo, add the `herdr-plugin` topic, push, then the marketplace checklist in README.
+4. **Re-link Herdr** to the public tree
+   (`herdr plugin link C:\repos\herdr-pi-sessions-recovery`) - the running plugin
+   still points at the dev tree.
 
 ## Backlog (agreed, not yet implemented)
 
