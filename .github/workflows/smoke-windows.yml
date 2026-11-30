@@ -5,7 +5,8 @@ name: "CI · Windows"
 # atomic-rename semantics. Runs on every push.
 
 on:
-  workflow_call:
+  push:
+  pull_request:
   workflow_dispatch:
 
 jobs:

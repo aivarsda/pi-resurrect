@@ -6,7 +6,8 @@ name: "CI · Linux"
 # entry in the manifest's platforms list and the README badge.
 
 on:
-  workflow_call:
+  push:
+  pull_request:
   workflow_dispatch:
 
 jobs:

@@ -4,7 +4,8 @@ name: "CI · macOS"
 # zsh default shell, stat -f, APFS rename(2) semantics. Runs on every push.
 
 on:
-  workflow_call:
+  push:
+  pull_request:
   workflow_dispatch:
 
 jobs:
