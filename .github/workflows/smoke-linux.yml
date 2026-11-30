@@ -1,0 +1,27 @@
+name: "CI · Linux"
+
+# Validates the POSIX layer on Linux: same suite as macOS, run on ubuntu-latest.
+# The POSIX scripts are /bin/sh based and the one GNU/BSD difference (stat -c vs
+# stat -f) already falls back correctly, so this job is what backs the "Linux"
+# entry in the manifest's platforms list and the README badge.
+
+on:
+  workflow_call:
+  workflow_dispatch:
+
+jobs:
+  smoke-linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Set up Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: Install pi (launcher target; the suite shadows it with a stub)
+        run: npm install -g @earendil-works/pi-coding-agent@^1
+
+      - name: Run smoke test
+        run: sh scripts/mac/smoke-test.sh

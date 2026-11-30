@@ -2,12 +2,12 @@ id = "aivarsd.pi-sessions-states-recovery"
 name = "Pi Resurrect"
 version = "0.7.3"
 min_herdr_version = "0.9.5"
-platforms = ["macos", "windows"]
+platforms = ["macos", "windows", "linux"]
 description = "Per-pane pi session recovery (resurrection) across Herdr restarts: the plugin re-attaches all `pi` sessions to the panes they lived in before Herdr server restart or crash. Adds a live session tree preview to browse, inspect and quickly jump between sessions from a keyboard-driven popup."
 
 # ---------- build (one-time setup per platform; idempotent, backs up rc/profile first) ----------
 [[build]]
-platforms = ["macos"]
+platforms = ["macos", "linux"]
 command = ["/bin/sh", "scripts/mac/install.sh"]
 
 [[build]]
@@ -20,31 +20,31 @@ command = ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "s
 
 [[actions]]
 id = "install"
-platforms = ["macos"]
+platforms = ["macos", "linux"]
 title = "Pi Resurrect: install wrapper + extension + state store"
 command = ["/bin/sh", "scripts/mac/install.sh"]
 
 [[actions]]
 id = "status"
-platforms = ["macos"]
+platforms = ["macos", "linux"]
 title = "Pi Resurrect: show session-pointer table"
 command = ["/bin/sh", "scripts/mac/status.sh"]
 
 [[actions]]
 id = "doctor"
-platforms = ["macos"]
+platforms = ["macos", "linux"]
 title = "Pi Resurrect: verify installation health"
 command = ["/bin/sh", "scripts/mac/doctor.sh"]
 
 [[actions]]
 id = "prune"
-platforms = ["macos"]
+platforms = ["macos", "linux"]
 title = "Pi Resurrect: remove stale pointer rows"
 command = ["/bin/sh", "scripts/mac/prune.sh"]
 
 [[actions]]
 id = "uninstall"
-platforms = ["macos"]
+platforms = ["macos", "linux"]
 title = "Pi Resurrect: remove wrapper + extension (keeps state)"
 command = ["/bin/sh", "scripts/mac/uninstall.sh"]
 
@@ -115,7 +115,7 @@ title = "Pi Sessions Tree"
 placement = "popup"
 width = "80%"
 height = "60%"
-platforms = ["macos"]
+platforms = ["macos", "linux"]
 command = ["node", "scripts/shared/status-pane.mjs"]
 
 [[panes]]
@@ -136,7 +136,7 @@ command = ["node", "scripts/shared/status-pane.mjs"]
 id = "open-status"
 title = "pi Session States: open live status popup"
 contexts = ["pane", "workspace"]
-platforms = ["macos"]
+platforms = ["macos", "linux"]
 command = ["node", "scripts/shared/popup-open.mjs", "aivarsd.pi-sessions-states-recovery", "status"]
 
 [[actions]]

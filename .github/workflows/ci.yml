@@ -15,3 +15,6 @@ jobs:
 
   windows:
     uses: ./.github/workflows/smoke-windows.yml
+
+  linux:
+    uses: ./.github/workflows/smoke-linux.yml

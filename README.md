@@ -14,9 +14,11 @@ Herdr plugin that provides per-pane `pi` session recovery (resurrection) across 
 
 </p>
 
-<br>**Install** `herdr plugin install aivarsda/pi-resurrect` — then **restart Herdr once** (event hooks subscribe at server start).
-<br>**Plugin ID** `aivarsd.pi-sessions-states-recovery`
-<br>**Changelog** [`changelog.md`](changelog.md)
+|  |  |
+|:--|:--|
+| **Install** | `herdr plugin install aivarsda/pi-resurrect` — then **restart Herdr once**: event hooks subscribe at server start |
+| **Plugin ID** | `aivarsd.pi-sessions-states-recovery` — used by keybindings and `plugin action` calls |
+| **Changelog** | [`changelog.md`](changelog.md) |
 
 ---
 
