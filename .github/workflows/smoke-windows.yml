@@ -1,12 +1,11 @@
-name: smoke-windows
+name: "CI · Windows"
 
 # Validates the Windows layer of pi Sessions States Recovery on a real Windows
 # runner: PowerShell 5.1 (plugin action host) + pwsh 7 (wrapper runtime), NTFS
 # atomic-rename semantics. Runs on every push.
 
 on:
-  push:
-  pull_request:
+  workflow_call:
   workflow_dispatch:
 
 jobs:

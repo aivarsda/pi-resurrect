@@ -1,11 +1,22 @@
 # Pi Resurrect — Herdr plugin
 
-**Herdr plugin ID:** `aivarsd.pi-sessions-states-recovery`
-<br>**Platforms:** Windows (PowerShell 7+ / pwsh) + macOS (zsh/bash)
-<br>**Requires:** Herdr >= 0.9.5 (event hooks)
-<br>**License:** MIT
-<br>**Install:** `herdr plugin install aivarsda/pi-resurrect`
-<br>**Changelog:** [`changelog.md`](changelog.md)
+Herdr plugin that provides per-pane `pi` session recovery (resurrection) across Herdr server restarts: the plugin re-attaches all `pi` sessions to the panes they lived in before Herdr server restart or crash. Adds a live session tree preview to browse, inspect and quickly jump between sessions from a keyboard-driven popup.
+
+<p>
+  <img alt="Release" src="https://img.shields.io/github/v/tag/aivarsda/pi-resurrect?sort=semver&color=5865a3&label=release">
+  <img alt="Herdr" src="https://img.shields.io/badge/herdr-%E2%89%A5%200.9.5-5865a3">
+  <img alt="Node" src="https://img.shields.io/badge/node-%E2%89%A5%2022-5FA04E?logo=nodedotjs&logoColor=white">
+  <img alt="License" src="https://img.shields.io/github/license/aivarsda/pi-resurrect?color=blue">
+  <img alt="PowerShell" src="https://img.shields.io/badge/powershell-5.1%20%C2%B7%207%2B-5391FE?logo=powershell&logoColor=white">
+  <a href="https://github.com/aivarsda/pi-resurrect/actions/workflows/smoke-macos.yml"><img alt="CI · macOS" src="https://github.com/aivarsda/pi-resurrect/actions/workflows/smoke-macos.yml/badge.svg"></a>
+  <a href="https://github.com/aivarsda/pi-resurrect/actions/workflows/smoke-windows.yml"><img alt="CI · Windows" src="https://github.com/aivarsda/pi-resurrect/actions/workflows/smoke-windows.yml/badge.svg"></a>
+  <a href="https://herdr.dev/plugins"><img alt="Herdr marketplace" src="https://img.shields.io/badge/herdr.dev-marketplace-5865a3"></a>
+
+</p>
+
+<br>**Install** `herdr plugin install aivarsda/pi-resurrect` — then **restart Herdr once** (event hooks subscribe at server start).
+<br>**Plugin ID** `aivarsd.pi-sessions-states-recovery`
+<br>**Changelog** [`changelog.md`](changelog.md)
 
 ---
 
