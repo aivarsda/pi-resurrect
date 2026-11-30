@@ -14,7 +14,8 @@ changelog: see `README.md` and `changelog.md`. The architecture diagram lives at
 
 ## Current state (0.7.2; popup runs on the Node host)
 
-- Repository: `github.com/aivarsda/herdr-pi-sessions-recovery`, branch `main`. Its
+- Repository: `github.com/aivarsda/pi-resurrect`, branch `main` (renamed from
+  `herdr-pi-sessions-recovery`, which redirects). Its
   history starts at one import commit (`2972d65`, 0.7.2) - the project was published
   from a squashed snapshot, so the pre-publication trail (contract v3 through the
   Node popup host, `v0.5.0` -> `v0.7.2`) lives in the author's private tree and is

@@ -4,7 +4,7 @@
 <br>**Platforms:** Windows (PowerShell 7+ / pwsh) + macOS (zsh/bash)
 <br>**Requires:** Herdr >= 0.9.5 (event hooks)
 <br>**License:** MIT
-<br>**Install:** `herdr plugin install aivarsda/herdr-pi-sessions-recovery`
+<br>**Install:** `herdr plugin install aivarsda/pi-resurrect`
 <br>**Changelog:** [`changelog.md`](changelog.md)
 
 ---
@@ -309,7 +309,7 @@ and the pi extension activate per pane process, so relaunch panes after installi
 From a pane inside Herdr (the build step runs the installer for your platform):
 
 ```
-herdr plugin install aivarsda/herdr-pi-sessions-recovery
+herdr plugin install aivarsda/pi-resurrect
 ```
 
 ### What the installer does (per platform)
@@ -555,7 +555,7 @@ then restart Herdr (or simply delete the `default_shell` line the installer adde
 
 For publishing to the herdr.dev plugin marketplace:
 
-1. Public GitHub repo `herdr-pi-sessions-recovery`, default branch `main`, pushed
+1. Public GitHub repo `pi-resurrect`, default branch `main`, pushed
    with the tag (`v0.7.2`).
 2. GitHub topic `herdr-plugin` → the marketplace auto-indexes within ~30 min
    (requires `herdr-plugin.toml` on the default branch — already at the repo root).
