@@ -7,7 +7,7 @@
 ## What this repo is
 
 A Herdr plugin (`aivarsd.pi-sessions-states-recovery`, v0.5.0) that recovers per-pane
-pi sessions across Herdr client/server restarts on Windows and macOS. Full
+pi sessions across Herdr client/server restarts on Windows, macOS and Linux. Full
 architecture, state-file spec (contract v3), event hooks, restore behavior and the
 changelog: see `README.md` and `changelog.md`. The architecture diagram lives at
 `docs/architecture.png` (source: `docs/architecture.drawio`).

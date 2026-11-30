@@ -8,16 +8,18 @@ Herdr plugin that provides per-pane `pi` session recovery (resurrection) across 
   <img alt="Node" src="https://img.shields.io/badge/node-%E2%89%A5%2022-5FA04E?logo=nodedotjs&logoColor=white">
   <img alt="License" src="https://img.shields.io/github/license/aivarsda/pi-resurrect?color=blue">
   <img alt="PowerShell" src="https://img.shields.io/badge/powershell-5.1%20%C2%B7%207%2B-5391FE?logo=powershell&logoColor=white">
+  <img alt="Platforms" src="https://img.shields.io/badge/Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-supported-2ea44f">
   <a href="https://github.com/aivarsda/pi-resurrect/actions/workflows/smoke-macos.yml"><img alt="CI · macOS" src="https://github.com/aivarsda/pi-resurrect/actions/workflows/smoke-macos.yml/badge.svg"></a>
   <a href="https://github.com/aivarsda/pi-resurrect/actions/workflows/smoke-windows.yml"><img alt="CI · Windows" src="https://github.com/aivarsda/pi-resurrect/actions/workflows/smoke-windows.yml/badge.svg"></a>
+  <a href="https://github.com/aivarsda/pi-resurrect/actions/workflows/smoke-linux.yml"><img alt="CI · Linux" src="https://github.com/aivarsda/pi-resurrect/actions/workflows/smoke-linux.yml/badge.svg"></a>
   <a href="https://herdr.dev/plugins"><img alt="Herdr marketplace" src="https://img.shields.io/badge/herdr.dev-marketplace-5865a3"></a>
 
 </p>
 
 |  |  |
 |:--|:--|
-| **Install** | `herdr plugin install aivarsda/pi-resurrect` — then **restart Herdr once**: event hooks subscribe at server start |
-| **Plugin ID** | `aivarsd.pi-sessions-states-recovery` — used by keybindings and `plugin action` calls |
+| **Install** | `herdr plugin install aivarsda/pi-resurrect` — then **restart Herdr once**: to subscribe for event hooks |
+| **Plugin ID** | `aivarsd.pi-sessions-states-recovery` |
 | **Changelog** | [`changelog.md`](changelog.md) |
 
 ---
