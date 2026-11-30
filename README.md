@@ -26,8 +26,16 @@ Herdr plugin that provides per-pane `pi` session recovery (resurrection) across 
 
 https://github.com/user-attachments/assets/a35250a6-ca1b-4d9d-9661-20374b56cffe
 
-*Live popup: browse the session tree, `Enter` jumps to that exact pane, `c` copies a
-row, `x x` clears a stale row, `Esc` closes instantly.*
+**Demo clip walkthrough**
+
+1. **The whole pi sessions tree in one view** — showing every live `pi` session with the pane hosting it (`workspace / tab:pane`), plus session name, id, model and project path.
+2. **Jump straight to a session** — walk the tree with the arrows and press `Enter`:
+   the popup closes and focus lands on that exact pane, splits included.
+3. **All pi sessions resurrected after Herdr server restart** — after shutting Herdr server down and starting it again, the pi sessions state resurrected and each `pi` session is re-attached to the pane it lived before.
+4. **Copy anything you need** — `c` copies the whole row, `i` / `n` the session id or
+   name, and a mouse drag copies any text region of the tree cell-accurately (handy
+   for pasting a session id or path into another tool). `x x` clears a stale row,
+   `Esc` closes instantly.
 
 ---
 
