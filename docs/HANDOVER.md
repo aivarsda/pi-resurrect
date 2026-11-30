@@ -1,4 +1,4 @@
-# pi Sessions States Recovery — Handover & Backlog
+# Pi Resurrect — Handover & Backlog
 
 > Operator handover note for continuing work in a fresh session. Everything below is
 > self-contained: paths, state, decisions, and open items. Last updated: 2026-11-18

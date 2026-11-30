@@ -1,4 +1,4 @@
-# Changelog — pi Sessions States Recovery
+# Changelog — Pi Resurrect
 
 All notable changes to the `aivarsd.pi-sessions-states-recovery` Herdr plugin.
 Versions map to the plugin manifest version in `herdr-plugin.toml`.

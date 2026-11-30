@@ -1,4 +1,4 @@
-# pi Sessions States Recovery — Herdr plugin
+# Pi Resurrect — Herdr plugin
 
 **Herdr plugin ID:** `aivarsd.pi-sessions-states-recovery`
 <br>**Platforms:** Windows (PowerShell 7+ / pwsh) + macOS (zsh/bash)
