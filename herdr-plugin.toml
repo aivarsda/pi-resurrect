@@ -1,6 +1,6 @@
 id = "aivarsd.pi-sessions-states-recovery"
 name = "Pi Resurrect"
-version = "0.7.2"
+version = "0.7.3"
 min_herdr_version = "0.9.5"
 platforms = ["macos", "windows"]
 description = "Per-pane pi session recovery (resurrection) across Herdr restarts: the plugin re-attaches all `pi` sessions to the panes they lived in before Herdr server restart or crash. Adds a live session tree preview to browse, inspect and quickly jump between sessions from a keyboard-driven popup."

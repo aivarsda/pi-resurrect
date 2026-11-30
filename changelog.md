@@ -3,6 +3,21 @@
 All notable changes to the `aivarsd.pi-sessions-states-recovery` Herdr plugin.
 Versions map to the plugin manifest version in `herdr-plugin.toml`.
 
+### 0.7.3
+
+- **Rebrand: the plugin is now Pi Resurrect, the popup is the Pi Sessions Tree.**
+  The manifest `name` and every action title carry the new name, and both popup
+  panes are titled `Pi Sessions Tree`, so the second half of the plugin - the live
+  session browser - finally has a name of its own in the frame Herdr draws. The
+  plugin id is unchanged (`aivarsd.pi-sessions-states-recovery`), so profile
+  markers, keybindings and existing installs keep working; the id rename is scoped
+  as 0.8.0 with profile-marker migration.
+- **Manifest description shortened 557 -> 288 characters.** Every manifest in the
+  herdr.dev index carries a description of at most 455 characters (median 85, p99
+  283), so the old text sat outside the range their parser demonstrably accepts -
+  the likeliest reason the repository was not listed despite a valid topic and
+  manifest.
+
 ### 0.7.2
 
 - README and HANDOVER aligned with the shipped behaviour (doctor check count, both
